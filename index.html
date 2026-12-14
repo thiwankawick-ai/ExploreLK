@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0c3b2e">
+<title>Explore Sri Lanka</title>
+<style>
+:root{--green:#0c3b2e;--green2:#17664e;--gold:#e6b95c;--bg:#f5f7f3;--ink:#17251f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Sinhala",sans-serif;color:var(--ink)}
+header{background:linear-gradient(145deg,#082e24,#17664e);color:white;padding:24px 18px 22px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:12px;letter-spacing:2px;color:#d6e9dd;font-weight:bold}
+h1{font-size:27px;line-height:1.2;margin:12px 0 6px}.sub{font-size:13px;color:#d7e8de}
+.lang{border:1px solid #ffffff66;background:#ffffff16;color:white;padding:8px 12px;border-radius:20px}
+.search{display:flex;background:white;border-radius:14px;padding:12px;margin-top:20px;gap:8px;box-shadow:0 5px 18px #0002}
+.search input{border:0;outline:0;flex:1;font-size:15px;min-width:0}
+main{padding:18px 15px 90px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px}
+h2{font-size:18px;margin:0}.muted{color:#718078;font-size:12px}
+.categories{display:flex;gap:9px;overflow:auto;padding-bottom:4px}.chip{white-space:nowrap;border:1px solid #dce5dd;background:white;color:#345247;padding:9px 13px;border-radius:22px;font-size:13px}.chip.active{background:var(--green);color:white;border-color:var(--green)}
+.feature{height:155px;border-radius:18px;background:linear-gradient(100deg,#0b3028dd,#0b302855),url('https://images.unsplash.com/photo-1588598198321-9735fd5f5c5b?auto=format&fit=crop&w=1000&q=80') center/cover;display:flex;align-items:end;padding:17px;color:white;margin:12px 0 20px}
+.feature strong{font-size:20px;display:block}.feature small{color:#e7eee8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.place{background:white;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #183d2810}
+.photo{height:105px;background:linear-gradient(135deg,#d8e8db,#9fb9a5);display:flex;align-items:center;justify-content:center;font-size:37px}
+.info{padding:11px}.info b{font-size:14px;display:block;line-height:1.35}.info small{display:block;color:#7b8981;font-size:11px;margin-top:5px}
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.save{border:0;background:#edf4ef;color:#17664e;border-radius:9px;padding:7px 9px}.details{border:0;background:var(--green);color:white;border-radius:9px;padding:7px 10px;font-size:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:11px 4px calc(11px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #0001}
+nav button{border:0;background:none;color:#75847b;font-size:11px}nav button span{display:block;font-size:20px;margin-bottom:3px}nav button.active{color:var(--green);font-weight:bold}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:5;align-items:end}.sheet{background:white;border-radius:22px 22px 0 0;padding:22px;width:100%;max-height:85vh;overflow:auto}.sheet h2{margin-bottom:8px}.sheet p{font-size:14px;line-height:1.6;color:#526158}.sheet button{padding:11px 15px;border:0;border-radius:12px;background:var(--green);color:white;margin:6px 6px 0 0}
+.empty{grid-column:1/-1;text-align:center;padding:28px;color:#75847b}
+</style></head>
+<body>
+<header>
+ <div class="top"><div class="brand">🇱🇰 EXPLORE SRI LANKA</div><button class="lang" onclick="toggleLang()" id="langBtn">සිංහල / EN</button></div>
+ <h1 id="headline">ශ්‍රී ලංකාව සොයා යමු</h1><div class="sub" id="tagline">Discover • Travel • Experience</div>
+ <div class="search"><span>⌕</span><input id="search" placeholder="ස්ථානයක් සොයන්න..." oninput="render()"></div>
+</header>
+<main>
+ <div class="feature"><div><strong id="featureTitle">අපේ රටේ සුන්දරත්වය</strong><small id="featureSub">Discover the island's hidden gems</small></div></div>
+ <div class="section-head"><h2 id="catTitle">ස්ථාන වර්ග</h2><span class="muted" id="allLabel">සියල්ල</span></div>
+ <div class="categories" id="categories"></div>
+ <div class="section-head"><h2 id="listTitle">සොයා බලන්න</h2><span class="muted" id="count"></span></div>
+ <div class="grid" id="places"></div>
+</main>
+<nav>
+ <button class="active" onclick="setTab('all',this)"><span>⌂</span><label id="homeNav">මුල් පිටුව</label></button>
+ <button onclick="setTab('saved',this)"><span>♡</span><label id="savedNav">සුරැකි</label></button>
+ <button onclick="setTab('all',this)"><span>⌖</span><label id="mapNav">සිතියම</label></button>
+</nav>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<script>
+const places=[
+{id:1,si:"සීගිරිය",en:"Sigiriya",cat:"history",district:"මාතලේ / Matale",emoji:"🪨",descSi:"ලෝක උරුමයක් ලෙස නම් කර ඇති පුරාණ බලකොටුව සහ කලා නිර්මාණ සඳහා ප්‍රසිද්ධ ස්ථානයකි.",descEn:"An ancient rock fortress and UNESCO World Heritage Site, famous for its gardens and frescoes.",lat:7.9570,lng:80.7603},
+{id:2,si:"ශ්‍රී දළදා මාළිගාව",en:"Temple of the Tooth",cat:"temple",district:"මහනුවර / Kandy",emoji:"🛕",descSi:"දළදා වහන්සේ වැඩ සිටින මහනුවර පිහිටි ප්‍රධාන බෞද්ධ පූජනීය ස්ථානයකි.",descEn:"A major Buddhist sacred site in Kandy, home to the Sacred Tooth Relic.",lat:7.2936,lng:80.6413},
+{id:3,si:"දීඝවාපිය",en:"Deegavapi",cat:"temple",district:"අම්පාර / Ampara",emoji:"🙏",descSi:"නැගෙනහිර පළාතේ පිහිටි ඉතිහාසගත බෞද්ධ පූජනීය ස්ථානයකි.",descEn:"An important historic Buddhist pilgrimage site in Sri Lanka's Eastern Province.",lat:7.283,lng:81.704},
+{id:4,si:"මහියංගනය රජමහා විහාරය",en:"Mahiyangana Raja Maha Viharaya",cat:"temple",district:"බදුල්ල / Badulla",emoji:"🛕",descSi:"බුදුරජාණන් වහන්සේගේ ලංකාගමනය හා සම්බන්ධ පූජනීය ස්ථානයක් ලෙස සැලකේ.",descEn:"A revered temple traditionally associated with the Buddha's first visit to Sri Lanka.",lat:7.327,lng:80.991},
+{id:5,si:"දඹුලු රජමහා විහාරය",en:"Dambulla Cave Temple",cat:"history",district:"මාතලේ / Matale",emoji:"🪷",descSi:"ගල් ලෙන් තුළ පිහිටි බුද්ධ ප්‍රතිමා සහ බිතුසිතුවම් සඳහා ප්‍රසිද්ධ ලෝක උරුමයකි.",descEn:"A UNESCO-listed cave temple complex known for its Buddhist murals and statues.",lat:7.8567,lng:80.6492},
+{id:6,si:"ඇල්ල",en:"Ella",cat:"nature",district:"බදුල්ල / Badulla",emoji:"🌿",descSi:"කඳුකර දර්ශන, දියඇලි සහ සොබාදහමේ අත්දැකීම් සඳහා ජනප්‍රිය සංචාරක නගරයකි.",descEn:"A popular hill-country destination known for scenic views, waterfalls and hikes.",lat:6.8667,lng:81.0466},
+{id:7,si:"උණවටුන වෙරළ",en:"Unawatuna Beach",cat:"beach",district:"ගාල්ල / Galle",emoji:"🏖️",descSi:"දකුණු වෙරළ තීරයේ ජනප්‍රිය සුන්දර වෙරළකි.",descEn:"A popular sandy beach on Sri Lanka's southern coast.",lat:6.0108,lng:80.2497},
+{id:8,si:"දුන්හිඳ දියඇල්ල",en:"Dunhinda Falls",cat:"nature",district:"බදුල්ල / Badulla",emoji:"💧",descSi:"ශ්‍රී ලංකාවේ ප්‍රසිද්ධ දියඇලි අතරින් එකකි.",descEn:"One of Sri Lanka's well-known waterfalls, surrounded by lush greenery.",lat:7.005,lng:81.057}
+];
+let english=false, category="all", tab="all", saved=JSON.parse(localStorage.getItem("savedPlaces")||"[]");
+const cats=[["all","සියල්ල","All"],["temple","විහාරස්ථාන","Temples"],["history","ඓතිහාසික","History"],["nature","සොබාදහම","Nature"],["beach","වෙරළ","Beaches"]];
+function t(si,en){return english?en:si}
+function toggleLang(){english=!english;document.getElementById("langBtn").textContent=english?"English / සිංහල":"සිංහල / EN";document.getElementById("headline").textContent=t("ශ්‍රී ලංකාව සොයා යමු","Explore Sri Lanka");document.getElementById("search").placeholder=t("ස්ථානයක් සොයන්න...","Search places...");document.getElementById("featureTitle").textContent=t("අපේ රටේ සුන්දරත්වය","Discover Sri Lanka");document.getElementById("catTitle").textContent=t("ස්ථාන වර්ග","Categories");document.getElementById("listTitle").textContent=t("සොයා බලන්න","Explore places");document.getElementById("homeNav").textContent=t("මුල් පිටුව","Home");document.getElementById("savedNav").textContent=t("සුරැකි","Saved");document.getElementById("mapNav").textContent=t("සිතියම","Map");render()}
+function drawCats(){document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${category===c[0]?'active':''}" onclick="category='${c[0]}';render()">${t(c[1],c[2])}</button>`).join("")}
+function render(){drawCats();let q=document.getElementById("search").value.toLowerCase();let list=places.filter(p=>(category==="all"||p.cat===category)&&(tab!=="saved"||saved.includes(p.id))&&(`${p.si} ${p.en} ${p.district}`.toLowerCase().includes(q)));document.getElementById("count").textContent=list.length;document.getElementById("places").innerHTML=list.length?list.map(p=>`<article class="place"><div class="photo">${p.emoji}</div><div class="info"><b>${t(p.si,p.en)}</b><small>📍 ${p.district}</small><div class="actions"><button class="save" onclick="savePlace(${p.id})">${saved.includes(p.id)?"♥":"♡"}</button><button class="details" onclick="details(${p.id})">${t("විස්තර","Details")}</button></div></div></article>`).join(""):`<div class="empty">${t("සුරැකි ස්ථාන හෝ ගැළපෙන ප්‍රතිඵල නැත.","No saved places or matching results.")}</div>`}
+function savePlace(id){saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];localStorage.setItem("savedPlaces",JSON.stringify(saved));render()}
+function details(id){let p=places.find(x=>x.id===id);document.getElementById("sheet").innerHTML=`<h2>${p.emoji} ${t(p.si,p.en)}</h2><div class="muted">📍 ${p.district}</div><p>${t(p.descSi,p.descEn)}</p><button onclick="window.open('https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}','_blank')">${t("සිතියමේ බලන්න","View on Maps")} ↗</button><button onclick="savePlace(${id});closeModal()">${t("සුරැකි ස්ථානට එක් කරන්න","Save place")} ♡</button><button style="background:#e9eee9;color:#294638" onclick="closeModal()">${t("වසන්න","Close")}</button>`;document.getElementById("modal").style.display="flex"}
+function closeModal(){document.getElementById("modal").style.display="none"}
+function setTab(which,el){tab=which;document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));el.classList.add("active");category="all";render()}
+render();
+</script></body></html>

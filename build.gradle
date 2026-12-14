@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'lk.exploresrilanka.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'lk.exploresrilanka.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+}
